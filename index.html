@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>كوفي القهوة</title>
+    <style>
+      :root {
+        --main: #1b4332;
+        --main2: #2d6a4f;
+        --gold: #e9c46a;
+        --bg: #f1faee;
+        --card: #ffffff;
+        --text: #1b1b1b;
+      }
+      body.dark {
+        --bg: #0b1d15;
+        --card: #16302a;
+        --text: #f1faee;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Tahoma, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        transition:
+          background 0.5s,
+          color 0.5s;
+        overflow-x: hidden;
+      }
+      .wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 20px 20px 120px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* حبوب القهوة المتساقطة */
+      .bean {
+        position: fixed;
+        top: -40px;
+        font-size: 22px;
+        pointer-events: none;
+        animation: fall linear forwards;
+        z-index: 0;
+        opacity: 0.5;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(110vh) rotate(360deg);
+        }
+      }
+
+      /* الشريط العلوي */
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+      .btns {
+        display: flex;
+        gap: 8px;
+      }
+      .icon-btn {
+        background: var(--card);
+        color: var(--text);
+        border: none;
+        border-radius: 50px;
+        padding: 10px 16px;
+        font-size: 16px;
+        cursor: pointer;
+        font-family: inherit;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+      .badge {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        background: #e63946;
+        color: white;
+        border-radius: 50%;
+        min-width: 22px;
+        height: 22px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .bump {
+        animation: bump 0.4s;
+      }
+      @keyframes bump {
+        50% {
+          transform: scale(1.4);
+        }
+      }
+
+      /* العنوان */
+      header {
+        background: linear-gradient(
+          135deg,
+          var(--main),
+          var(--main2),
+          #40916c,
+          var(--main)
+        );
+        background-size: 300% 300%;
+        animation: moveBg 6s ease infinite;
+        color: white;
+        text-align: center;
+        padding: 45px 20px;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(27, 67, 50, 0.35);
+      }
+      @keyframes moveBg {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+      .cup {
+        font-size: 64px;
+        display: inline-block;
+        animation: float 2s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+      header h1 {
+        margin: 10px 0 5px;
+        font-size: 34px;
+        color: var(--gold);
+        min-height: 44px;
+      }
+      .cursor {
+        display: inline-block;
+        width: 3px;
+        background: var(--gold);
+        animation: blink 0.8s infinite;
+        margin: 0 3px;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      #status {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.15);
+        padding: 6px 16px;
+        border-radius: 20px;
+        margin-top: 10px;
+      }
+
+      /* الأقسام تظهر بحركة */
+      section {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: 0.8s;
+      }
+      section.visible {
+        opacity: 1;
+        transform: none;
+      }
+      h2 {
+        color: var(--main2);
+        border-bottom: 3px solid var(--gold);
+        padding-bottom: 6px;
+        display: inline-block;
+      }
+      body.dark h2 {
+        color: var(--gold);
+      }
+
+      /* المنيو */
+      .menu {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .item {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 18px;
+        text-align: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        transition: 0.3s;
+      }
+      .item:hover {
+        transform: translateY(-6px) rotate(-1deg);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+      }
+      .emoji {
+        font-size: 44px;
+        display: block;
+      }
+      .name {
+        font-weight: bold;
+        margin: 8px 0 4px;
+      }
+      .price {
+        color: var(--main2);
+        font-weight: bold;
+      }
+      body.dark .price {
+        color: var(--gold);
+      }
+      .add {
+        margin-top: 10px;
+        background: var(--main);
+        color: white;
+        border: none;
+        padding: 9px 18px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 15px;
+        transition: 0.2s;
+      }
+      .add:hover {
+        background: var(--gold);
+        color: var(--main);
+      }
+      .add:active {
+        transform: scale(0.9);
+      }
+
+      /* السلة */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.3s;
+        z-index: 9;
+      }
+      .overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .panel {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 340px;
+        max-width: 90%;
+        background: var(--card);
+        color: var(--text);
+        z-index: 10;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        transform: translateX(-105%);
+        transition: 0.4s;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+      }
+      .panel.open {
+        transform: translateX(0);
+      }
+      #cartList {
+        flex: 1;
+        overflow-y: auto;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        gap: 8px;
+      }
+      .qty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qty button {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: none;
+        background: var(--main);
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .total {
+        font-size: 20px;
+        font-weight: bold;
+        margin: 15px 0;
+      }
+      .checkout {
+        background: var(--gold);
+        color: var(--main);
+        border: none;
+        padding: 14px;
+        border-radius: 30px;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .empty {
+        text-align: center;
+        opacity: 0.6;
+        margin-top: 40px;
+      }
+
+      /* رسالة الإضافة */
+      #toast {
+        position: fixed;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%) translateY(200%);
+        background: var(--main);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 30px;
+        transition: 0.4s;
+        z-index: 20;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      }
+      #toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* نافذة الشكر */
+      .modal {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 30;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.3s;
+      }
+      .modal.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .modal-box {
+        background: var(--card);
+        color: var(--text);
+        padding: 35px;
+        border-radius: 24px;
+        text-align: center;
+        max-width: 320px;
+        transform: scale(0.7);
+        transition: 0.3s;
+      }
+      .modal.open .modal-box {
+        transform: scale(1);
+      }
+      .confetti {
+        position: fixed;
+        top: -20px;
+        width: 10px;
+        height: 14px;
+        z-index: 40;
+        animation: fall linear forwards;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openCart()">
+          🛒 <span class="badge" id="badge">0</span>
+        </button>
+        <div class="btns">
+          <button class="icon-btn" id="langBtn" onclick="toggleLang()">
+            English
+          </button>
+          <button class="icon-btn" id="darkBtn" onclick="toggleDark()">
+            🌙
+          </button>
+        </div>
+      </div>
+
+      <header>
+        <div class="cup">☕</div>
+        <h1><span id="title"></span><span class="cursor">&nbsp;</span></h1>
+        <p id="slogan"></p>
+        <div id="status"></div>
+      </header>
+
+      <section>
+        <h2 id="aboutT"></h2>
+        <p id="aboutP"></p>
+      </section>
+      <section>
+        <h2 id="hoursT"></h2>
+        <p id="hoursP"></p>
+      </section>
+      <section>
+        <h2 id="menuT"></h2>
+        <div class="menu" id="menu"></div>
+      </section>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeCart()"></div>
+    <div class="panel" id="panel">
+      <h2 id="cartT"></h2>
+      <div id="cartList"></div>
+      <div class="total" id="total"></div>
+      <button class="checkout" id="checkoutBtn" onclick="checkout()"></button>
+    </div>
+
+    <div id="toast"></div>
+
+    <div class="modal" id="modal" onclick="closeModal()">
+      <div class="modal-box">
+        <div style="font-size: 60px">🎉</div>
+        <h2 id="thanksT"></h2>
+        <p id="thanksP"></p>
+      </div>
+    </div>
+
+    <script>
+      // المنيو بالعربي والإنجليزي
+      const menu = [
+        {
+          id: 1,
+          emoji: "☕",
+          ar: "قهوة سعودية",
+          en: "Saudi Coffee",
+          price: 10,
+        },
+        { id: 2, emoji: "🥛", ar: "لاتيه", en: "Latte", price: 18 },
+        {
+          id: 3,
+          emoji: "🧊",
+          ar: "آيس سبانيش لاتيه",
+          en: "Iced Spanish Latte",
+          price: 20,
+        },
+        {
+          id: 4,
+          emoji: "🍵",
+          ar: "ماتشا لاتيه",
+          en: "Matcha Latte",
+          price: 22,
+        },
+        {
+          id: 5,
+          emoji: "🍫",
+          ar: "هوت شوكليت",
+          en: "Hot Chocolate",
+          price: 16,
+        },
+        { id: 6, emoji: "🍰", ar: "كيكة تشيز", en: "Cheesecake", price: 22 },
+      ];
+
+      // كل نصوص الموقع باللغتين
+      const text = {
+        ar: {
+          title: "كوفي القهوة",
+          slogan: "أفضل قهوة مختصة في المدينة، نحضّرها لك بحب ❤️",
+          aboutT: "من نحن",
+          aboutP:
+            "كوفي صغير ومريح، تقدر تجلس فيه تذاكر أو تشتغل على لابتوبك مع كوب قهوة لذيذ.",
+          hoursT: "أوقات العمل",
+          hoursP: "يوميًا من 7 الصبح إلى 12 الليل",
+          menuT: "المنيو",
+          add: "أضف ➕",
+          sar: "ريال",
+          open: "🟢 مفتوح الآن",
+          closed: "🔴 مغلق الآن",
+          cartT: "🛒 سلتك",
+          empty: "السلة فاضية... أضف قهوتك ☕",
+          total: "المجموع",
+          checkout: "تأكيد الطلب ✅",
+          added: "تمت الإضافة:",
+          thanksT: "شكرًا لطلبك!",
+          thanksP: "طلبك قيد التحضير، استعد لأطيب قهوة ☕",
+          lang: "English",
+        },
+        en: {
+          title: "Al Qahwa Café",
+          slogan: "The best specialty coffee in town, made with love ❤️",
+          aboutT: "About Us",
+          aboutP:
+            "A small, cozy café where you can study or work on your laptop with a great cup of coffee.",
+          hoursT: "Opening Hours",
+          hoursP: "Daily from 7 AM to 12 midnight",
+          menuT: "Menu",
+          add: "Add ➕",
+          sar: "SAR",
+          open: "🟢 Open now",
+          closed: "🔴 Closed now",
+          cartT: "🛒 Your Cart",
+          empty: "Your cart is empty... add a coffee ☕",
+          total: "Total",
+          checkout: "Place Order ✅",
+          added: "Added:",
+          thanksT: "Thank you!",
+          thanksP: "Your order is being prepared ☕",
+          lang: "العربية",
+        },
+      };
+
+      let lang = "ar";
+      let cart = {};
+
+      function t(key) {
+        return text[lang][key];
+      }
+
+      // يرسم الصفحة كاملة باللغة المختارة
+      function render() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.title = t("title");
+
+        [
+          "slogan",
+          "aboutT",
+          "aboutP",
+          "hoursT",
+          "hoursP",
+          "menuT",
+          "cartT",
+          "thanksT",
+          "thanksP",
+        ].forEach((key) => (document.getElementById(key).textContent = t(key)));
+        document.getElementById("checkoutBtn").textContent = t("checkout");
+        document.getElementById("langBtn").textContent = t("lang");
+
+        const hour = new Date().getHours();
+        document.getElementById("status").textContent =
+          hour >= 7 ? t("open") : t("closed");
+
+        document.getElementById("menu").innerHTML = menu
+          .map(
+            (m) => `
+        <div class="item">
+          <span class="emoji">${m.emoji}</span>
+          <div class="name">${m[lang]}</div>
+          <div class="price">${m.price} ${t("sar")}</div>
+          <button class="add" onclick="addItem(${m.id})">${t("add")}</button>
+        </div>`,
+          )
+          .join("");
+
+        renderCart();
+        typeTitle();
+      }
+
+      // اسم الكوفي ينكتب حرف حرف
+      let typing;
+      function typeTitle() {
+        clearInterval(typing);
+        const el = document.getElementById("title");
+        const full = t("title");
+        let i = 0;
+        el.textContent = "";
+        typing = setInterval(() => {
+          i++;
+          el.textContent = full.slice(0, i);
+          if (i >= full.length) clearInterval(typing);
+        }, 90);
+      }
+
+      // إضافة للسلة
+      function addItem(id) {
+        cart[id] = (cart[id] || 0) + 1;
+        renderCart();
+        const badge = document.getElementById("badge");
+        badge.classList.remove("bump");
+        void badge.offsetWidth;
+        badge.classList.add("bump");
+        const m = menu.find((x) => x.id === id);
+        showToast(t("added") + " " + m.emoji + " " + m[lang]);
+      }
+
+      function changeQty(id, change) {
+        cart[id] = cart[id] + change;
+        if (cart[id] <= 0) delete cart[id];
+        renderCart();
+      }
+
+      // يعرض اللي داخل السلة
+      function renderCart() {
+        const ids = Object.keys(cart);
+        let total = 0;
+        let count = 0;
+        const list = document.getElementById("cartList");
+
+        if (ids.length === 0) {
+          list.innerHTML = `<p class="empty">${t("empty")}</p>`;
+        } else {
+          list.innerHTML = ids
+            .map((id) => {
+              const m = menu.find((x) => x.id == id);
+              const q = cart[id];
+              total += m.price * q;
+              count += q;
+              return `
+            <div class="row">
+              <span>${m.emoji} ${m[lang]}</span>
+              <div class="qty">
+                <button onclick="changeQty(${id}, -1)">−</button>
+                <b>${q}</b>
+                <button onclick="changeQty(${id}, 1)">+</button>
+              </div>
+              <span>${m.price * q}</span>
+            </div>`;
+            })
+            .join("");
+        }
+
+        document.getElementById("badge").textContent = count;
+        document.getElementById("total").textContent =
+          t("total") + ": " + total + " " + t("sar");
+        document.getElementById("checkoutBtn").style.display = ids.length
+          ? "block"
+          : "none";
+      }
+
+      function openCart() {
+        document.getElementById("panel").classList.add("open");
+        document.getElementById("overlay").classList.add("open");
+      }
+      function closeCart() {
+        document.getElementById("panel").classList.remove("open");
+        document.getElementById("overlay").classList.remove("open");
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+      }
+
+      // تأكيد الطلب + احتفال
+      function checkout() {
+        cart = {};
+        renderCart();
+        closeCart();
+        document.getElementById("modal").classList.add("open");
+        const colors = ["#e9c46a", "#2d6a4f", "#e63946", "#f4a261", "#40916c"];
+        for (let i = 0; i < 80; i++) {
+          const c = document.createElement("div");
+          c.className = "confetti";
+          c.style.left = Math.random() * 100 + "vw";
+          c.style.background = colors[i % colors.length];
+          c.style.animationDuration = 2 + Math.random() * 2 + "s";
+          c.style.animationDelay = Math.random() * 0.5 + "s";
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 5000);
+        }
+      }
+      function closeModal() {
+        document.getElementById("modal").classList.remove("open");
+      }
+
+      function toggleLang() {
+        lang = lang === "ar" ? "en" : "ar";
+        render();
+      }
+
+      function toggleDark() {
+        document.body.classList.toggle("dark");
+        document.getElementById("darkBtn").textContent =
+          document.body.classList.contains("dark") ? "☀️" : "🌙";
+      }
+
+      // حبوب قهوة تتساقط
+      setInterval(() => {
+        const b = document.createElement("div");
+        b.className = "bean";
+        b.textContent = Math.random() < 0.5 ? "☕" : "🫘";
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.animationDuration = 5 + Math.random() * 5 + "s";
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 10000);
+      }, 900);
+
+      // الأقسام تظهر لما تنزل لها
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) e.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll("section").forEach((s) => observer.observe(s));
+
+      render();
+    </script>
+  </body>
+</html>
