@@ -1,718 +1,506 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>كوفي القهوة</title>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كوفي آل مفرح</title>
+  <meta name="claude:search" content="A bilingual Arabic and English café website for Al Mufarreh Café with an interactive menu, a signature drink spotlight and a shopping cart. Visitors filter and search the menu, let the page pick a random drink, add items, review the cart and place a playful order with a progress bar and confetti. Deep green and gold design with floating coffee beans and a night mode, like a specialty coffee shop landing page.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    /* VOICE: warm, playful, proud neighbourhood café
+       IDEA: a café counter — menu board, signature drink, loyalty card, order ticket
+       PICTURE: floating cup with live steam over a moving green-gold sky
+       COLOUR/TYPE: deep green, gold accent, cream ground; Cairo
+       LAYOUT: top bar, hero, signature, menu grid, loyalty, about, footer */
+    :root { --main:#1b4332; --main2:#2d6a4f; --gold:#e9c46a; --red:#e63946; --bg:#f4f1e8; --card:#ffffff; --text:#1b1b1b; --soft:rgba(0,0,0,.06); }
+    body.dark { --bg:#0b1d15; --card:#15302a; --text:#f1faee; --soft:rgba(255,255,255,.08); }
+    * { box-sizing:border-box; min-width:0; }
+    body { margin:0; font-family:"Cairo", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--text); transition:background .5s, color .5s; overflow-x:clip; }
+    .wrap { max-width:900px; margin:0 auto; padding:16px 18px 120px; position:relative; z-index:1; }
+    h2 { font-size:26px; color:var(--main2); margin:40px 0 16px; }
+    body.dark h2 { color:var(--gold); }
+    button { font-family:inherit; }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+
+  <style>
+    .bean { position:fixed; top:-40px; font-size:22px; pointer-events:none; animation:fall linear forwards; z-index:0; opacity:.45; }
+    @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .logo { font-weight:800; font-size:20px; color:var(--main2); }
+    body.dark .logo { color:var(--gold); }
+    .btns { display:flex; gap:8px; }
+    .icon-btn { background:var(--card); color:var(--text); border:none; border-radius:50px; padding:10px 16px; min-height:44px; font-size:16px; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,.1); position:relative; }
+    .badge { position:absolute; top:-6px; right:-6px; background:var(--red); color:#fff; border-radius:50%; min-width:22px; height:22px; font-size:12px; display:flex; align-items:center; justify-content:center; }
+    .bump { animation:bump .4s; }
+    @keyframes bump { 50% { transform:scale(1.4); } }
+  </style>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="logo">☕ <span id="logoName">آل مفرح</span></div>
+      <div class="btns">
+        <button class="icon-btn" id="cartBtn">🛒 <span class="badge" id="badge">0</span></button>
+        <button class="icon-btn" id="langBtn">English</button>
+        <button class="icon-btn" id="darkBtn">🌙</button>
+      </div>
+    </div>
+
     <style>
-      :root {
-        --main: #1b4332;
-        --main2: #2d6a4f;
-        --gold: #e9c46a;
-        --bg: #f1faee;
-        --card: #ffffff;
-        --text: #1b1b1b;
-      }
-      body.dark {
-        --bg: #0b1d15;
-        --card: #16302a;
-        --text: #f1faee;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font-family: Tahoma, Arial, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        transition:
-          background 0.5s,
-          color 0.5s;
-        overflow-x: hidden;
-      }
-      .wrap {
-        max-width: 760px;
-        margin: 0 auto;
-        padding: 20px 20px 120px;
-        position: relative;
-        z-index: 1;
-      }
-
-      /* حبوب القهوة المتساقطة */
-      .bean {
-        position: fixed;
-        top: -40px;
-        font-size: 22px;
-        pointer-events: none;
-        animation: fall linear forwards;
-        z-index: 0;
-        opacity: 0.5;
-      }
-      @keyframes fall {
-        to {
-          transform: translateY(110vh) rotate(360deg);
-        }
-      }
-
-      /* الشريط العلوي */
-      .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 15px;
-      }
-      .btns {
-        display: flex;
-        gap: 8px;
-      }
-      .icon-btn {
-        background: var(--card);
-        color: var(--text);
-        border: none;
-        border-radius: 50px;
-        padding: 10px 16px;
-        font-size: 16px;
-        cursor: pointer;
-        font-family: inherit;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-        position: relative;
-      }
-      .badge {
-        position: absolute;
-        top: -6px;
-        right: -6px;
-        background: #e63946;
-        color: white;
-        border-radius: 50%;
-        min-width: 22px;
-        height: 22px;
-        font-size: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .bump {
-        animation: bump 0.4s;
-      }
-      @keyframes bump {
-        50% {
-          transform: scale(1.4);
-        }
-      }
-
-      /* العنوان */
-      header {
-        background: linear-gradient(
-          135deg,
-          var(--main),
-          var(--main2),
-          #40916c,
-          var(--main)
-        );
-        background-size: 300% 300%;
-        animation: moveBg 6s ease infinite;
-        color: white;
-        text-align: center;
-        padding: 45px 20px;
-        border-radius: 24px;
-        box-shadow: 0 10px 30px rgba(27, 67, 50, 0.35);
-      }
-      @keyframes moveBg {
-        0% {
-          background-position: 0% 50%;
-        }
-        50% {
-          background-position: 100% 50%;
-        }
-        100% {
-          background-position: 0% 50%;
-        }
-      }
-      .cup {
-        font-size: 64px;
-        display: inline-block;
-        animation: float 2s ease-in-out infinite;
-      }
-      @keyframes float {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-12px);
-        }
-      }
-      header h1 {
-        margin: 10px 0 5px;
-        font-size: 34px;
-        color: var(--gold);
-        min-height: 44px;
-      }
-      .cursor {
-        display: inline-block;
-        width: 3px;
-        background: var(--gold);
-        animation: blink 0.8s infinite;
-        margin: 0 3px;
-      }
-      @keyframes blink {
-        50% {
-          opacity: 0;
-        }
-      }
-      #status {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.15);
-        padding: 6px 16px;
-        border-radius: 20px;
-        margin-top: 10px;
-      }
-
-      /* الأقسام تظهر بحركة */
-      section {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: 0.8s;
-      }
-      section.visible {
-        opacity: 1;
-        transform: none;
-      }
-      h2 {
-        color: var(--main2);
-        border-bottom: 3px solid var(--gold);
-        padding-bottom: 6px;
-        display: inline-block;
-      }
-      body.dark h2 {
-        color: var(--gold);
-      }
-
-      /* المنيو */
-      .menu {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-      }
-      .item {
-        background: var(--card);
-        border-radius: 18px;
-        padding: 18px;
-        text-align: center;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-        transition: 0.3s;
-      }
-      .item:hover {
-        transform: translateY(-6px) rotate(-1deg);
-        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
-      }
-      .emoji {
-        font-size: 44px;
-        display: block;
-      }
-      .name {
-        font-weight: bold;
-        margin: 8px 0 4px;
-      }
-      .price {
-        color: var(--main2);
-        font-weight: bold;
-      }
-      body.dark .price {
-        color: var(--gold);
-      }
-      .add {
-        margin-top: 10px;
-        background: var(--main);
-        color: white;
-        border: none;
-        padding: 9px 18px;
-        border-radius: 25px;
-        cursor: pointer;
-        font-family: inherit;
-        font-size: 15px;
-        transition: 0.2s;
-      }
-      .add:hover {
-        background: var(--gold);
-        color: var(--main);
-      }
-      .add:active {
-        transform: scale(0.9);
-      }
-
-      /* السلة */
-      .overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.45);
-        opacity: 0;
-        pointer-events: none;
-        transition: 0.3s;
-        z-index: 9;
-      }
-      .overlay.open {
-        opacity: 1;
-        pointer-events: auto;
-      }
-      .panel {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 340px;
-        max-width: 90%;
-        background: var(--card);
-        color: var(--text);
-        z-index: 10;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        transform: translateX(-105%);
-        transition: 0.4s;
-        box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
-      }
-      .panel.open {
-        transform: translateX(0);
-      }
-      #cartList {
-        flex: 1;
-        overflow-y: auto;
-      }
-      .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 0;
-        border-bottom: 1px solid rgba(128, 128, 128, 0.2);
-        gap: 8px;
-      }
-      .qty {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .qty button {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        border: none;
-        background: var(--main);
-        color: white;
-        cursor: pointer;
-        font-size: 16px;
-      }
-      .total {
-        font-size: 20px;
-        font-weight: bold;
-        margin: 15px 0;
-      }
-      .checkout {
-        background: var(--gold);
-        color: var(--main);
-        border: none;
-        padding: 14px;
-        border-radius: 30px;
-        font-size: 17px;
-        font-weight: bold;
-        cursor: pointer;
-        font-family: inherit;
-      }
-      .empty {
-        text-align: center;
-        opacity: 0.6;
-        margin-top: 40px;
-      }
-
-      /* رسالة الإضافة */
-      #toast {
-        position: fixed;
-        bottom: 25px;
-        left: 50%;
-        transform: translateX(-50%) translateY(200%);
-        background: var(--main);
-        color: white;
-        padding: 12px 24px;
-        border-radius: 30px;
-        transition: 0.4s;
-        z-index: 20;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-      }
-      #toast.show {
-        transform: translateX(-50%) translateY(0);
-      }
-
-      /* نافذة الشكر */
-      .modal {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 30;
-        opacity: 0;
-        pointer-events: none;
-        transition: 0.3s;
-      }
-      .modal.open {
-        opacity: 1;
-        pointer-events: auto;
-      }
-      .modal-box {
-        background: var(--card);
-        color: var(--text);
-        padding: 35px;
-        border-radius: 24px;
-        text-align: center;
-        max-width: 320px;
-        transform: scale(0.7);
-        transition: 0.3s;
-      }
-      .modal.open .modal-box {
-        transform: scale(1);
-      }
-      .confetti {
-        position: fixed;
-        top: -20px;
-        width: 10px;
-        height: 14px;
-        z-index: 40;
-        animation: fall linear forwards;
-      }
+      header { background:linear-gradient(135deg,var(--main),var(--main2),#40916c,var(--main)); background-size:300% 300%; animation:moveBg 7s ease infinite; color:#fff; text-align:center; padding:40px 20px 34px; border-radius:28px; box-shadow:0 14px 34px rgba(27,67,50,.35); position:relative; overflow:hidden; }
+      @keyframes moveBg { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+      .cupbox { position:relative; display:inline-block; animation:float 2.4s ease-in-out infinite; }
+      .cup { font-size:72px; line-height:1; }
+      .steam { position:absolute; top:-34px; left:50%; transform:translateX(-50%); width:60px; height:40px; }
+      .steam path { fill:none; stroke:rgba(255,255,255,.75); stroke-width:3; stroke-linecap:round; stroke-dasharray:40; animation:steam 2s linear infinite; }
+      .steam path:nth-child(2) { animation-delay:.4s; } .steam path:nth-child(3) { animation-delay:.8s; }
+      @keyframes steam { from { stroke-dashoffset:80; opacity:0; } 40% { opacity:1; } to { stroke-dashoffset:0; opacity:0; } }
+      @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-12px); } }
+      header h1 { margin:14px 0 4px; font-size:clamp(32px,6vw,48px); line-height:1.15; color:var(--gold); min-height:1.2em; }
+      .cursor { display:inline-block; width:3px; height:.9em; background:var(--gold); animation:blink .8s infinite; margin:0 4px; vertical-align:middle; }
+      @keyframes blink { 50% { opacity:0; } }
+      header p { font-size:18px; margin:0 0 14px; opacity:.95; }
+      .pills { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+      .pill { background:rgba(255,255,255,.16); padding:6px 16px; border-radius:20px; }
     </style>
-  </head>
-  <body>
-    <div class="wrap">
-      <div class="topbar">
-        <button class="icon-btn" onclick="openCart()">
-          🛒 <span class="badge" id="badge">0</span>
-        </button>
-        <div class="btns">
-          <button class="icon-btn" id="langBtn" onclick="toggleLang()">
-            English
-          </button>
-          <button class="icon-btn" id="darkBtn" onclick="toggleDark()">
-            🌙
-          </button>
-        </div>
-      </div>
-
-      <header>
+    <header>
+      <div class="cupbox">
+        <svg class="steam" viewBox="0 0 60 40"><path d="M15 38 q-6 -9 0 -18 q6 -9 0 -18"/><path d="M30 38 q-6 -9 0 -18 q6 -9 0 -18"/><path d="M45 38 q-6 -9 0 -18 q6 -9 0 -18"/></svg>
         <div class="cup">☕</div>
-        <h1><span id="title"></span><span class="cursor">&nbsp;</span></h1>
-        <p id="slogan"></p>
-        <div id="status"></div>
-      </header>
+      </div>
+      <h1><span id="title"></span><span class="cursor"></span></h1>
+      <p id="slogan"></p>
+      <div class="pills"><span class="pill" id="status"></span><span class="pill" id="countdown"></span></div>
+    </header>
 
-      <section>
-        <h2 id="aboutT"></h2>
-        <p id="aboutP"></p>
-      </section>
-      <section>
-        <h2 id="hoursT"></h2>
-        <p id="hoursP"></p>
-      </section>
-      <section>
-        <h2 id="menuT"></h2>
-        <div class="menu" id="menu"></div>
-      </section>
+    <style>
+      .sig { margin-top:26px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:18px; align-items:center; background:var(--card); border-radius:24px; padding:20px 22px; border:2px solid var(--gold); animation:glow 2.5s ease-in-out infinite; }
+      @keyframes glow { 50% { box-shadow:0 0 28px rgba(233,196,106,.7); } }
+      .sig .big { font-size:58px; animation:spin 6s linear infinite; display:inline-block; }
+      @keyframes spin { 0%,80% { transform:rotate(0); } 90% { transform:rotate(-15deg); } 100% { transform:rotate(0); } }
+      .sig small { color:var(--red); font-weight:800; }
+      .sig h3 { margin:2px 0; font-size:24px; }
+      .sig p { margin:0; opacity:.8; }
+      .gold-btn { background:var(--gold); color:var(--main); border:none; padding:12px 20px; min-height:44px; border-radius:30px; font-weight:800; font-size:16px; cursor:pointer; white-space:nowrap; transition:.2s; }
+      .gold-btn:hover { transform:scale(1.06); }
+      @media (max-width:600px) { .sig { grid-template-columns:1fr; text-align:center; } }
+    </style>
+    <div class="sig">
+      <span class="big">👑</span>
+      <div>
+        <small id="sigTag"></small>
+        <h3 id="sigName"></h3>
+        <p id="sigDesc"></p>
+      </div>
+      <button class="gold-btn" id="sigBtn"></button>
     </div>
 
-    <div class="overlay" id="overlay" onclick="closeCart()"></div>
-    <div class="panel" id="panel">
-      <h2 id="cartT"></h2>
-      <div id="cartList"></div>
-      <div class="total" id="total"></div>
-      <button class="checkout" id="checkoutBtn" onclick="checkout()"></button>
+    <style>
+      .tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+      .search { flex:1 1 220px; padding:12px 16px; min-height:44px; border-radius:30px; border:2px solid var(--soft); background:var(--card); color:var(--text); font-family:inherit; font-size:16px; }
+      .search:focus { outline:none; border-color:var(--gold); }
+      .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+      .tab { background:var(--card); color:var(--text); border:none; border-radius:30px; padding:9px 16px; min-height:44px; cursor:pointer; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,.06); transition:.2s; }
+      .tab.on { background:var(--main); color:#fff; }
+      .menu { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+      .item { background:var(--card); border-radius:20px; padding:18px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.08); transition:.3s; position:relative; animation:pop .4s ease both; }
+      @keyframes pop { from { opacity:0; transform:scale(.85); } }
+      .item:hover { transform:translateY(-6px) rotate(-1deg); box-shadow:0 12px 25px rgba(0,0,0,.15); }
+      .item.special { border:2px solid var(--gold); }
+      .item .tag { position:absolute; top:10px; right:10px; background:var(--gold); color:var(--main); font-size:12px; font-weight:800; padding:2px 10px; border-radius:12px; }
+      .emoji { font-size:46px; display:block; }
+      .name { font-weight:800; margin:8px 0 2px; font-size:17px; }
+      .desc { font-size:13px; opacity:.7; min-height:2.6em; }
+      .price { color:var(--main2); font-weight:800; margin-top:4px; white-space:nowrap; }
+      body.dark .price { color:var(--gold); }
+      .add { margin-top:10px; background:var(--main); color:#fff; border:none; padding:9px 18px; min-height:44px; border-radius:25px; cursor:pointer; font-size:15px; transition:.2s; }
+      .add:hover { background:var(--gold); color:var(--main); }
+      .add:active { transform:scale(.9); }
+      .none { text-align:center; opacity:.6; padding:30px; grid-column:1/-1; }
+    </style>
+    <section id="menuSec">
+      <h2 id="menuT"></h2>
+      <div class="tools">
+        <input class="search" id="search" type="text">
+        <button class="gold-btn" id="pickBtn"></button>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="menu" id="menu"></div>
+    </section>
+
+    <style>
+      .loyal { background:linear-gradient(135deg,var(--main),var(--main2)); color:#fff; border-radius:24px; padding:22px; }
+      .loyal h3 { margin:0 0 4px; color:var(--gold); font-size:22px; }
+      .stamps { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+      .stamp { width:52px; height:52px; border-radius:50%; border:2px dashed rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; font-size:26px; }
+      .stamp.full { background:var(--gold); border:none; animation:pop .4s; }
+      .info { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+      .box { background:var(--card); border-radius:20px; padding:20px; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+      .box h3 { margin:0 0 6px; color:var(--main2); }
+      body.dark .box h3 { color:var(--gold); }
+      .box p { margin:0; }
+      footer { text-align:center; opacity:.6; margin-top:40px; font-size:14px; }
+    </style>
+    <h2 id="loyalT"></h2>
+    <div class="loyal">
+      <h3 id="loyalH"></h3>
+      <div id="loyalP"></div>
+      <div class="stamps" id="stamps"></div>
     </div>
 
-    <div id="toast"></div>
+    <div class="info" style="margin-top:20px">
+      <div class="box"><h3 id="aboutT"></h3><p id="aboutP"></p></div>
+      <div class="box"><h3 id="hoursT"></h3><p id="hoursP"></p></div>
+    </div>
+    <footer id="foot"></footer>
+  </div>
 
-    <div class="modal" id="modal" onclick="closeModal()">
-      <div class="modal-box">
-        <div style="font-size: 60px">🎉</div>
-        <h2 id="thanksT"></h2>
-        <p id="thanksP"></p>
+  <style>
+    .overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:.3s; z-index:9; }
+    .overlay.open { opacity:1; pointer-events:auto; }
+    .panel { position:fixed; top:0; bottom:0; left:0; width:360px; max-width:92%; background:var(--card); color:var(--text); z-index:10; padding:20px; display:flex; flex-direction:column; transform:translateX(-105%); transition:.4s; box-shadow:0 0 30px rgba(0,0,0,.3); }
+    .panel.open { transform:translateX(0); }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; }
+    .panel-head h2 { margin:0; }
+    .x { background:none; border:none; font-size:26px; cursor:pointer; color:var(--text); min-width:44px; min-height:44px; }
+    #cartList { flex:1; overflow-y:auto; margin-top:10px; }
+    .row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--soft); gap:8px; }
+    .qty { display:flex; align-items:center; gap:8px; }
+    .qty button { width:32px; height:32px; border-radius:50%; border:none; background:var(--main); color:#fff; cursor:pointer; font-size:16px; }
+    .total { font-size:20px; font-weight:800; margin:15px 0; }
+    .checkout { background:var(--gold); color:var(--main); border:none; padding:14px; border-radius:30px; font-size:17px; font-weight:800; cursor:pointer; }
+    .empty { text-align:center; opacity:.6; margin-top:40px; }
+    #toast { position:fixed; bottom:25px; left:50%; transform:translateX(-50%) translateY(200%); background:var(--main); color:#fff; padding:12px 24px; border-radius:30px; transition:.4s; z-index:20; box-shadow:0 8px 20px rgba(0,0,0,.3); white-space:nowrap; }
+    #toast.show { transform:translateX(-50%) translateY(0); }
+    .modal { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.5); z-index:30; opacity:0; pointer-events:none; transition:.3s; padding:16px; }
+    .modal.open { opacity:1; pointer-events:auto; }
+    .modal-box { background:var(--card); color:var(--text); padding:30px; border-radius:24px; text-align:center; width:340px; max-width:100%; transform:scale(.7); transition:.3s; }
+    .modal.open .modal-box { transform:scale(1); }
+    .modal-box h2 { margin:6px 0; }
+    .ticket { font-size:30px; font-weight:800; color:var(--main2); letter-spacing:2px; }
+    body.dark .ticket { color:var(--gold); }
+    .bar { height:12px; background:var(--soft); border-radius:10px; overflow:hidden; margin:16px 0 8px; }
+    .bar div { height:100%; width:0; background:linear-gradient(90deg,var(--main2),var(--gold)); transition:width 1.4s ease; }
+    .reward { margin-top:12px; background:var(--gold); color:var(--main); padding:10px; border-radius:14px; font-weight:800; display:none; }
+    .pick-emoji { font-size:70px; display:block; }
+    .confetti { position:fixed; top:-20px; width:10px; height:14px; z-index:40; animation:fall linear forwards; }
+  </style>
+  <div class="overlay" id="overlay"></div>
+  <div class="panel" id="panel">
+    <div class="panel-head"><h2 id="cartT"></h2><button class="x" id="closeCart">✕</button></div>
+    <div id="cartList"></div>
+    <div class="total" id="total"></div>
+    <button class="checkout" id="checkoutBtn"></button>
+  </div>
+
+  <div id="toast"></div>
+
+  <div class="modal" id="orderModal">
+    <div class="modal-box">
+      <div style="font-size:54px">🎉</div>
+      <h2 id="thanksT"></h2>
+      <div id="ticketL" style="opacity:.7"></div>
+      <div class="ticket" id="ticket"></div>
+      <div class="bar"><div id="barFill"></div></div>
+      <div id="stage"></div>
+      <div class="reward" id="reward"></div>
+      <button class="gold-btn" id="okBtn" style="margin-top:16px"></button>
+    </div>
+  </div>
+
+  <div class="modal" id="pickModal">
+    <div class="modal-box">
+      <div id="pickTitle" style="opacity:.7"></div>
+      <span class="pick-emoji" id="pickEmoji">☕</span>
+      <h2 id="pickName"></h2>
+      <div id="pickPrice"></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+        <button class="gold-btn" id="pickAdd"></button>
+        <button class="icon-btn" id="pickAgain"></button>
       </div>
     </div>
+  </div>
 
-    <script>
-      // المنيو بالعربي والإنجليزي
-      const menu = [
-        {
-          id: 1,
-          emoji: "☕",
-          ar: "قهوة سعودية",
-          en: "Saudi Coffee",
-          price: 10,
-        },
-        { id: 2, emoji: "🥛", ar: "لاتيه", en: "Latte", price: 18 },
-        {
-          id: 3,
-          emoji: "🧊",
-          ar: "آيس سبانيش لاتيه",
-          en: "Iced Spanish Latte",
-          price: 20,
-        },
-        {
-          id: 4,
-          emoji: "🍵",
-          ar: "ماتشا لاتيه",
-          en: "Matcha Latte",
-          price: 22,
-        },
-        {
-          id: 5,
-          emoji: "🍫",
-          ar: "هوت شوكليت",
-          en: "Hot Chocolate",
-          price: 16,
-        },
-        { id: 6, emoji: "🍰", ar: "كيكة تشيز", en: "Cheesecake", price: 22 },
-      ];
+  <script>
+  {
+    const menu = [
+      { id:1, cat:"special", emoji:"👑", ar:"مشروب الحضبي", en:"Al Hadbi Special", dar:"خلطة سرّية فاخرة… محد يعرف وش فيها", den:"A luxurious secret blend nobody can figure out", price:25, star:true },
+      { id:2, cat:"special", emoji:"🫖", ar:"كرك آل مفرح", en:"Al Mufarreh Karak", dar:"كرك بالهيل والزعفران على أصوله", den:"Karak with cardamom and saffron, done right", price:9, star:true },
+      { id:3, cat:"hot", emoji:"☕", ar:"قهوة سعودية", en:"Saudi Coffee", dar:"بالهيل، تجي معها تمرتين", den:"With cardamom, served with two dates", price:10 },
+      { id:4, cat:"hot", emoji:"🥛", ar:"لاتيه", en:"Latte", dar:"إسبريسو مع حليب مخفوق ناعم", den:"Espresso with silky steamed milk", price:18 },
+      { id:5, cat:"hot", emoji:"☁️", ar:"كابتشينو", en:"Cappuccino", dar:"رغوة كثيفة وطعم متوازن", den:"Thick foam, balanced taste", price:17 },
+      { id:6, cat:"hot", emoji:"⚗️", ar:"V60", en:"V60 Pour Over", dar:"قهوة مقطّرة من محصول إثيوبي", den:"Hand-poured Ethiopian beans", price:22 },
+      { id:7, cat:"hot", emoji:"🍫", ar:"هوت شوكليت", en:"Hot Chocolate", dar:"شوكولاتة بلجيكية دافية", den:"Warm Belgian chocolate", price:16 },
+      { id:8, cat:"cold", emoji:"🧊", ar:"آيس سبانيش لاتيه", en:"Iced Spanish Latte", dar:"الحليب المكثّف اللي الكل يحبه", den:"The condensed-milk favourite", price:20 },
+      { id:9, cat:"cold", emoji:"🥤", ar:"آيس أمريكانو", en:"Iced Americano", dar:"منعش وقوي", den:"Bold and refreshing", price:15 },
+      { id:10, cat:"cold", emoji:"🍵", ar:"آيس ماتشا لاتيه", en:"Iced Matcha Latte", dar:"ماتشا ياباني مع حليب بارد", den:"Japanese matcha over cold milk", price:22 },
+      { id:11, cat:"cold", emoji:"🍓", ar:"موهيتو فراولة", en:"Strawberry Mojito", dar:"فراولة ونعناع وصودا", den:"Strawberry, mint and soda", price:19 },
+      { id:12, cat:"sweets", emoji:"🍰", ar:"كيكة تشيز", en:"Cheesecake", dar:"كريمية مع صوص التوت", den:"Creamy with berry sauce", price:22 },
+      { id:13, cat:"sweets", emoji:"🥐", ar:"كرواسون", en:"Croissant", dar:"زبدة فرنسية، طازج كل صباح", den:"French butter, baked every morning", price:14 },
+      { id:14, cat:"sweets", emoji:"🍪", ar:"كوكيز", en:"Cookies", dar:"بقطع الشوكولاتة، تطلع من الفرن حارّة", den:"Chocolate chunk, warm from the oven", price:12 },
+      { id:15, cat:"sweets", emoji:"🍮", ar:"سان سباستيان", en:"San Sebastián", dar:"تشيز كيك محروق وقلبه سايح", den:"Burnt cheesecake with a melting center", price:26 }
+    ];
 
-      // كل نصوص الموقع باللغتين
-      const text = {
-        ar: {
-          title: "كوفي القهوة",
-          slogan: "أفضل قهوة مختصة في المدينة، نحضّرها لك بحب ❤️",
-          aboutT: "من نحن",
-          aboutP:
-            "كوفي صغير ومريح، تقدر تجلس فيه تذاكر أو تشتغل على لابتوبك مع كوب قهوة لذيذ.",
-          hoursT: "أوقات العمل",
-          hoursP: "يوميًا من 7 الصبح إلى 12 الليل",
-          menuT: "المنيو",
-          add: "أضف ➕",
-          sar: "ريال",
-          open: "🟢 مفتوح الآن",
-          closed: "🔴 مغلق الآن",
-          cartT: "🛒 سلتك",
-          empty: "السلة فاضية... أضف قهوتك ☕",
-          total: "المجموع",
-          checkout: "تأكيد الطلب ✅",
-          added: "تمت الإضافة:",
-          thanksT: "شكرًا لطلبك!",
-          thanksP: "طلبك قيد التحضير، استعد لأطيب قهوة ☕",
-          lang: "English",
-        },
-        en: {
-          title: "Al Qahwa Café",
-          slogan: "The best specialty coffee in town, made with love ❤️",
-          aboutT: "About Us",
-          aboutP:
-            "A small, cozy café where you can study or work on your laptop with a great cup of coffee.",
-          hoursT: "Opening Hours",
-          hoursP: "Daily from 7 AM to 12 midnight",
-          menuT: "Menu",
-          add: "Add ➕",
-          sar: "SAR",
-          open: "🟢 Open now",
-          closed: "🔴 Closed now",
-          cartT: "🛒 Your Cart",
-          empty: "Your cart is empty... add a coffee ☕",
-          total: "Total",
-          checkout: "Place Order ✅",
-          added: "Added:",
-          thanksT: "Thank you!",
-          thanksP: "Your order is being prepared ☕",
-          lang: "العربية",
-        },
-      };
-
-      let lang = "ar";
-      let cart = {};
-
-      function t(key) {
-        return text[lang][key];
+    const text = {
+      ar: {
+        title:"كوفي آل مفرح", logo:"آل مفرح", slogan:"قهوة تفرّح القلب… من أول رشفة ☕✨",
+        open:"🟢 مفتوح الآن", closed:"🔴 مغلق الآن", closesIn:"يقفل بعد", opensIn:"يفتح بعد", h:"س", m:"د",
+        sigTag:"⭐ مشروب التوقيع", sigBtn:"اطلبه الحين 👑",
+        menuT:"المنيو", search:"🔍 دوّر على مشروبك…", pick:"🎲 محتار؟ نختار لك",
+        cats:{ all:"الكل", special:"👑 الخاص", hot:"🔥 حار", cold:"🧊 بارد", sweets:"🍰 حلى" },
+        add:"أضف ➕", sar:"ريال", none:"ما لقينا شيء… جرّب كلمة ثانية 🤔",
+        cartT:"🛒 سلتك", empty:"السلة فاضية… أضف قهوتك ☕", total:"المجموع", checkout:"تأكيد الطلب ✅", added:"تمت الإضافة:",
+        thanksT:"شكرًا لطلبك!", ticketL:"رقم طلبك", ok:"تمام 👌",
+        stages:["⚙️ نطحن البن…","💧 نحضّر مشروبك…","🥤 نجهّز الكوب…","✅ طلبك جاهز! بالعافية"],
+        reward:"🎁 مبروك! جمعت 5 أختام… مشروبك الجاي علينا!",
+        loyalT:"بطاقة الولاء", loyalH:"اجمع 5 أختام = مشروب مجاني 🎁", loyalP:"كل طلب يعطيك ختم. أختامك محفوظة في هذا الجهاز.",
+        pickTitle:"اخترنا لك…", pickAdd:"أضفه للسلة ➕", pickAgain:"🎲 مرة ثانية",
+        aboutT:"☕ من نحن", aboutP:"كوفي آل مفرح مكان مريح تذاكر فيه، تشتغل على لابتوبك، أو تسولف مع ربعك على أطيب قهوة.",
+        hoursT:"🕖 أوقات العمل", hoursP:"يوميًا من 7 الصبح إلى 12 الليل",
+        foot:"© 2026 كوفي آل مفرح · صُنع بحب ☕", lang:"English"
+      },
+      en: {
+        title:"Al Mufarreh Café", logo:"Al Mufarreh", slogan:"Coffee that makes you smile… from the first sip ☕✨",
+        open:"🟢 Open now", closed:"🔴 Closed now", closesIn:"Closes in", opensIn:"Opens in", h:"h", m:"m",
+        sigTag:"⭐ Signature drink", sigBtn:"Order now 👑",
+        menuT:"Menu", search:"🔍 Find your drink…", pick:"🎲 Can't decide? We'll pick",
+        cats:{ all:"All", special:"👑 Special", hot:"🔥 Hot", cold:"🧊 Cold", sweets:"🍰 Sweets" },
+        add:"Add ➕", sar:"SAR", none:"Nothing found… try another word 🤔",
+        cartT:"🛒 Your Cart", empty:"Your cart is empty… add a coffee ☕", total:"Total", checkout:"Place Order ✅", added:"Added:",
+        thanksT:"Thank you!", ticketL:"Your order number", ok:"OK 👌",
+        stages:["⚙️ Grinding the beans…","💧 Brewing your drink…","🥤 Preparing your cup…","✅ Your order is ready! Enjoy"],
+        reward:"🎁 Congrats! 5 stamps collected… your next drink is on us!",
+        loyalT:"Loyalty Card", loyalH:"Collect 5 stamps = 1 free drink 🎁", loyalP:"Every order earns a stamp. Stamps are saved on this device.",
+        pickTitle:"We picked for you…", pickAdd:"Add to cart ➕", pickAgain:"🎲 Again",
+        aboutT:"☕ About Us", aboutP:"Al Mufarreh Café is a cozy spot to study, work on your laptop, or hang out with friends over great coffee.",
+        hoursT:"🕖 Opening Hours", hoursP:"Daily from 7 AM to 12 midnight",
+        foot:"© 2026 Al Mufarreh Café · Made with love ☕", lang:"العربية"
       }
+    };
 
-      // يرسم الصفحة كاملة باللغة المختارة
-      function render() {
-        document.documentElement.lang = lang;
-        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-        document.title = t("title");
+    let lang = "ar";
+    let cart = {};
+    let cat = "all";
+    let picked = null;
+    let stamps = 0;
+    try { stamps = parseInt(localStorage.getItem("mufarreh_stamps")) || 0; } catch (e) { stamps = 0; }
 
-        [
-          "slogan",
-          "aboutT",
-          "aboutP",
-          "hoursT",
-          "hoursP",
-          "menuT",
-          "cartT",
-          "thanksT",
-          "thanksP",
-        ].forEach((key) => (document.getElementById(key).textContent = t(key)));
-        document.getElementById("checkoutBtn").textContent = t("checkout");
-        document.getElementById("langBtn").textContent = t("lang");
+    const $ = id => document.getElementById(id);
+    const t = k => text[lang][k];
+    const find = id => menu.find(x => x.id == id);
+    const sig = menu[0];
 
-        const hour = new Date().getHours();
-        document.getElementById("status").textContent =
-          hour >= 7 ? t("open") : t("closed");
+    function render() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.title = t("title");
+      ["slogan","menuT","cartT","thanksT","ticketL","loyalT","loyalH","loyalP","pickTitle","aboutT","aboutP","hoursT","hoursP","foot","sigTag","sigBtn"]
+        .forEach(k => $(k).textContent = t(k));
+      $("logoName").textContent = t("logo");
+      $("checkoutBtn").textContent = t("checkout");
+      $("langBtn").textContent = t("lang");
+      $("pickBtn").textContent = t("pick");
+      $("pickAdd").textContent = t("pickAdd");
+      $("pickAgain").textContent = t("pickAgain");
+      $("okBtn").textContent = t("ok");
+      $("search").placeholder = t("search");
+      $("sigName").textContent = sig[lang];
+      $("sigDesc").textContent = (lang === "ar" ? sig.dar : sig.den) + " · " + sig.price + " " + t("sar");
+      renderTabs();
+      renderMenu();
+      renderCart();
+      renderStamps();
+      updateClock();
+      typeTitle();
+    }
 
-        document.getElementById("menu").innerHTML = menu
-          .map(
-            (m) => `
-        <div class="item">
+    function renderTabs() {
+      $("tabs").innerHTML = Object.keys(t("cats")).map(c =>
+        `<button class="tab ${c === cat ? "on" : ""}" data-cat="${c}">${t("cats")[c]}</button>`).join("");
+    }
+
+    function renderMenu() {
+      const q = $("search").value.trim().toLowerCase();
+      const list = menu.filter(m =>
+        (cat === "all" || m.cat === cat) &&
+        (q === "" || m.ar.includes(q) || m.en.toLowerCase().includes(q)));
+      $("menu").innerHTML = list.length ? list.map((m, i) => `
+        <div class="item ${m.star ? "special" : ""}" style="animation-delay:${i * 0.04}s">
+          ${m.star ? `<span class="tag">${lang === "ar" ? "خاص" : "Special"}</span>` : ""}
           <span class="emoji">${m.emoji}</span>
           <div class="name">${m[lang]}</div>
+          <div class="desc">${lang === "ar" ? m.dar : m.den}</div>
           <div class="price">${m.price} ${t("sar")}</div>
-          <button class="add" onclick="addItem(${m.id})">${t("add")}</button>
-        </div>`,
-          )
-          .join("");
+          <button class="add" data-add="${m.id}">${t("add")}</button>
+        </div>`).join("") : `<div class="none">${t("none")}</div>`;
+    }
 
-        renderCart();
-        typeTitle();
+    let typing;
+    function typeTitle() {
+      clearInterval(typing);
+      const full = t("title");
+      let i = 0;
+      $("title").textContent = "";
+      typing = setInterval(() => {
+        i++;
+        $("title").textContent = full.slice(0, i);
+        if (i >= full.length) clearInterval(typing);
+      }, 90);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const isOpen = now.getHours() >= 7;
+      const left = isOpen ? 24 * 60 - mins : 7 * 60 - mins;
+      $("status").textContent = isOpen ? t("open") : t("closed");
+      $("countdown").textContent = (isOpen ? t("closesIn") : t("opensIn")) + " " +
+        Math.floor(left / 60) + t("h") + " " + (left % 60) + t("m");
+    }
+    setInterval(updateClock, 30000);
+
+    function addItem(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      renderCart();
+      const b = $("badge");
+      b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+      const m = find(id);
+      showToast(t("added") + " " + m.emoji + " " + m[lang]);
+    }
+
+    function renderCart() {
+      const ids = Object.keys(cart);
+      let total = 0, count = 0;
+      $("cartList").innerHTML = ids.length ? ids.map(id => {
+        const m = find(id), q = cart[id];
+        total += m.price * q; count += q;
+        return `<div class="row">
+          <span>${m.emoji} ${m[lang]}</span>
+          <div class="qty"><button data-q="${id}" data-d="-1">−</button><b>${q}</b><button data-q="${id}" data-d="1">+</button></div>
+          <span style="white-space:nowrap">${m.price * q} ${t("sar")}</span>
+        </div>`;
+      }).join("") : `<p class="empty">${t("empty")}</p>`;
+      $("badge").textContent = count;
+      $("total").textContent = t("total") + ": " + total + " " + t("sar");
+      $("checkoutBtn").style.display = ids.length ? "block" : "none";
+    }
+
+    function renderStamps() {
+      let html = "";
+      for (let i = 0; i < 5; i++) html += `<div class="stamp ${i < stamps ? "full" : ""}">${i < stamps ? "☕" : ""}</div>`;
+      $("stamps").innerHTML = html;
+    }
+
+    function openCart() { $("panel").classList.add("open"); $("overlay").classList.add("open"); }
+    function closeCart() { $("panel").classList.remove("open"); $("overlay").classList.remove("open"); }
+
+    let toastTimer;
+    function showToast(msg) {
+      $("toast").textContent = msg;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 1800);
+    }
+
+    function confetti() {
+      const colors = ["#e9c46a", "#2d6a4f", "#e63946", "#f4a261", "#40916c"];
+      for (let i = 0; i < 90; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = (2 + Math.random() * 2) + "s";
+        c.style.animationDelay = Math.random() * 0.5 + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 5000);
       }
+    }
 
-      // اسم الكوفي ينكتب حرف حرف
-      let typing;
-      function typeTitle() {
-        clearInterval(typing);
-        const el = document.getElementById("title");
-        const full = t("title");
-        let i = 0;
-        el.textContent = "";
-        typing = setInterval(() => {
-          i++;
-          el.textContent = full.slice(0, i);
-          if (i >= full.length) clearInterval(typing);
-        }, 90);
-      }
+    let stageTimers = [];
+    function checkout() {
+      cart = {};
+      renderCart();
+      closeCart();
+      stamps++;
+      const gotReward = stamps >= 5;
+      $("reward").textContent = t("reward");
+      $("reward").style.display = gotReward ? "block" : "none";
+      if (gotReward) stamps = 0;
+      try { localStorage.setItem("mufarreh_stamps", stamps); } catch (e) {}
+      renderStamps();
+      $("ticket").textContent = "#" + (100 + Math.floor(Math.random() * 900));
+      $("barFill").style.width = "0";
+      $("stage").textContent = t("stages")[0];
+      $("orderModal").classList.add("open");
+      confetti();
+      stageTimers.forEach(clearTimeout);
+      stageTimers = [1, 2, 3].map(s => setTimeout(() => {
+        $("stage").textContent = t("stages")[s];
+        $("barFill").style.width = (s / 3 * 100) + "%";
+      }, s * 1500));
+      setTimeout(() => $("barFill").style.width = "8%", 50);
+    }
 
-      // إضافة للسلة
-      function addItem(id) {
-        cart[id] = (cart[id] || 0) + 1;
-        renderCart();
-        const badge = document.getElementById("badge");
-        badge.classList.remove("bump");
-        void badge.offsetWidth;
-        badge.classList.add("bump");
-        const m = menu.find((x) => x.id === id);
-        showToast(t("added") + " " + m.emoji + " " + m[lang]);
-      }
+    function pickRandom() {
+      $("pickModal").classList.add("open");
+      let n = 0;
+      const spins = 14;
+      const step = () => {
+        picked = menu[Math.floor(Math.random() * menu.length)];
+        $("pickEmoji").textContent = picked.emoji;
+        $("pickName").textContent = picked[lang];
+        $("pickPrice").textContent = picked.price + " " + t("sar");
+        n++;
+        if (n < spins) setTimeout(step, 50 + n * 18);
+      };
+      step();
+    }
 
-      function changeQty(id, change) {
-        cart[id] = cart[id] + change;
-        if (cart[id] <= 0) delete cart[id];
-        renderCart();
-      }
+    // الأحداث
+    $("cartBtn").onclick = openCart;
+    $("closeCart").onclick = closeCart;
+    $("overlay").onclick = closeCart;
+    $("checkoutBtn").onclick = checkout;
+    $("okBtn").onclick = () => $("orderModal").classList.remove("open");
+    $("sigBtn").onclick = () => addItem(sig.id);
+    $("pickBtn").onclick = pickRandom;
+    $("pickAgain").onclick = pickRandom;
+    $("pickAdd").onclick = () => { if (picked) addItem(picked.id); $("pickModal").classList.remove("open"); };
+    $("pickModal").onclick = e => { if (e.target.id === "pickModal") $("pickModal").classList.remove("open"); };
+    $("orderModal").onclick = e => { if (e.target.id === "orderModal") $("orderModal").classList.remove("open"); };
+    $("search").oninput = renderMenu;
+    $("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; render(); };
+    $("darkBtn").onclick = () => {
+      document.body.classList.toggle("dark");
+      $("darkBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    };
+    $("tabs").onclick = e => { const c = e.target.dataset.cat; if (c) { cat = c; renderTabs(); renderMenu(); } };
+    $("menu").onclick = e => { const id = e.target.dataset.add; if (id) addItem(Number(id)); };
+    $("cartList").onclick = e => {
+      const id = e.target.dataset.q;
+      if (!id) return;
+      cart[id] += Number(e.target.dataset.d);
+      if (cart[id] <= 0) delete cart[id];
+      renderCart();
+    };
 
-      // يعرض اللي داخل السلة
-      function renderCart() {
-        const ids = Object.keys(cart);
-        let total = 0;
-        let count = 0;
-        const list = document.getElementById("cartList");
+    if (document.documentElement.dataset.theme === "dark") { document.body.classList.add("dark"); $("darkBtn").textContent = "☀️"; }
 
-        if (ids.length === 0) {
-          list.innerHTML = `<p class="empty">${t("empty")}</p>`;
-        } else {
-          list.innerHTML = ids
-            .map((id) => {
-              const m = menu.find((x) => x.id == id);
-              const q = cart[id];
-              total += m.price * q;
-              count += q;
-              return `
-            <div class="row">
-              <span>${m.emoji} ${m[lang]}</span>
-              <div class="qty">
-                <button onclick="changeQty(${id}, -1)">−</button>
-                <b>${q}</b>
-                <button onclick="changeQty(${id}, 1)">+</button>
-              </div>
-              <span>${m.price * q}</span>
-            </div>`;
-            })
-            .join("");
-        }
+    // حبوب قهوة تتساقط
+    setInterval(() => {
+      const b = document.createElement("div");
+      b.className = "bean";
+      b.textContent = Math.random() < 0.5 ? "☕" : "🫘";
+      b.style.left = Math.random() * 100 + "vw";
+      b.style.animationDuration = (5 + Math.random() * 5) + "s";
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 10000);
+    }, 900);
 
-        document.getElementById("badge").textContent = count;
-        document.getElementById("total").textContent =
-          t("total") + ": " + total + " " + t("sar");
-        document.getElementById("checkoutBtn").style.display = ids.length
-          ? "block"
-          : "none";
-      }
-
-      function openCart() {
-        document.getElementById("panel").classList.add("open");
-        document.getElementById("overlay").classList.add("open");
-      }
-      function closeCart() {
-        document.getElementById("panel").classList.remove("open");
-        document.getElementById("overlay").classList.remove("open");
-      }
-
-      let toastTimer;
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
-      }
-
-      // تأكيد الطلب + احتفال
-      function checkout() {
-        cart = {};
-        renderCart();
-        closeCart();
-        document.getElementById("modal").classList.add("open");
-        const colors = ["#e9c46a", "#2d6a4f", "#e63946", "#f4a261", "#40916c"];
-        for (let i = 0; i < 80; i++) {
-          const c = document.createElement("div");
-          c.className = "confetti";
-          c.style.left = Math.random() * 100 + "vw";
-          c.style.background = colors[i % colors.length];
-          c.style.animationDuration = 2 + Math.random() * 2 + "s";
-          c.style.animationDelay = Math.random() * 0.5 + "s";
-          document.body.appendChild(c);
-          setTimeout(() => c.remove(), 5000);
-        }
-      }
-      function closeModal() {
-        document.getElementById("modal").classList.remove("open");
-      }
-
-      function toggleLang() {
-        lang = lang === "ar" ? "en" : "ar";
-        render();
-      }
-
-      function toggleDark() {
-        document.body.classList.toggle("dark");
-        document.getElementById("darkBtn").textContent =
-          document.body.classList.contains("dark") ? "☀️" : "🌙";
-      }
-
-      // حبوب قهوة تتساقط
-      setInterval(() => {
-        const b = document.createElement("div");
-        b.className = "bean";
-        b.textContent = Math.random() < 0.5 ? "☕" : "🫘";
-        b.style.left = Math.random() * 100 + "vw";
-        b.style.animationDuration = 5 + Math.random() * 5 + "s";
-        document.body.appendChild(b);
-        setTimeout(() => b.remove(), 10000);
-      }, 900);
-
-      // الأقسام تظهر لما تنزل لها
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) e.target.classList.add("visible");
-          });
-        },
-        { threshold: 0.15 },
-      );
-      document.querySelectorAll("section").forEach((s) => observer.observe(s));
-
-      render();
-    </script>
-  </body>
+    render();
+  }
+  </script>
+</body>
 </html>
